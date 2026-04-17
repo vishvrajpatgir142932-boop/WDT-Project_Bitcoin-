@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy Crypto - Vishv Crypto</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-900 text-white flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-800 p-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold text-blue-400 hover:text-blue-300 transition">VishvCrypto</a>
+            <div class="space-x-4 flex items-center" id="nav-links"></div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto py-12 px-4 flex-grow flex items-center justify-center relative">
+        <div class="floating-shape shape-1 absolute bg-green-500 rounded-full opacity-10 filter blur-3xl"></div>
+        
+        <div class="w-full max-w-lg bg-gray-800 p-8 rounded-xl shadow-2xl z-10 animate-fade-in-up border border-gray-700">
+            <h2 class="text-3xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500 text-center">Trade Asset</h2>
+
+            <div class="mb-6 p-4 bg-gray-700 rounded-lg flex justify-between items-center">
+                <div>
+                    <p class="text-gray-400 text-sm">Available Balance</p>
+                    <p class="text-2xl font-bold text-green-400" id="user-balance">$0.00</p>
+                </div>
+                <div class="text-right w-1/2">
+                    <p class="text-gray-400 text-sm mb-1">Select Asset to Trade</p>
+                    <select id="asset-dropdown" class="block w-full bg-gray-600 border border-gray-500 rounded-md py-1 px-2 text-white focus:ring-blue-500 focus:border-blue-500 transition text-sm">
+                        <option value="">Loading market...</option>
+                    </select>
+                </div>
+            </div>
+
+            <form id="buyForm" class="space-y-6">
+                <div>
+                    <label for="amountUsd" class="block text-sm font-medium text-gray-400 mb-2">Amount (USD)</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-500">$</span>
+                        <input type="number" id="amountUsd" min="10" step="0.01" class="pl-8 block w-full bg-gray-700 border border-gray-600 rounded-md py-3 px-4 text-white focus:ring-blue-500 focus:border-blue-500 transition text-lg" placeholder="100.00" required>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-2">Current Price: <span id="asset-price" class="font-mono text-white">$0.00</span></p>
+                </div>
+
+                <div class="bg-gray-900 p-4 rounded-lg border border-gray-700">
+                    <p class="text-gray-400 text-sm flex justify-between mb-2">
+                        <span>Estimated Crypto:</span>
+                        <span id="estimated-crypto" class="font-mono text-white font-bold">0.0000</span>
+                    </p>
+                    <p class="text-gray-400 text-sm flex justify-between">
+                        <span>Transaction Fee (1%):</span>
+                        <span id="fee-amount" class="font-mono text-red-400 font-bold">$0.00</span>
+                    </p>
+                    <hr class="border-gray-700 my-2">
+                    <p class="text-gray-300 text-sm flex justify-between">
+                        <span>Total Deduction:</span>
+                        <span id="total-deduction" class="font-mono text-white font-bold">$0.00</span>
+                    </p>
+                </div>
+
+                <div id="trade-error" class="text-red-400 text-sm font-semibold text-center h-4"></div>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-400 hover:to-blue-500 text-white font-bold py-3 px-4 rounded-md shadow-lg transform hover:-translate-y-1 transition duration-300">
+                    Confirm Purchase
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Custom Modal using CSS3 & JS -->
+    <div id="successModal" class="modal-overlay">
+        <div class="modal-content text-center">
+            <div class="text-green-500 text-6xl mb-4">✅</div>
+            <h3 class="text-2xl font-bold text-white mb-2">Purchase Successful!</h3>
+            <p class="text-gray-400 mb-6">Your transaction has been confirmed and added to your portfolio.</p>
+            <button onclick="window.location.href='portfolio.html'" class="bg-blue-600 hover:bg-blue-500 text-white px-6 py-2 rounded-md transition">Go to Portfolio</button>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        // JS logic specific to Buy Page
+        document.addEventListener('DOMContentLoaded', async () => {
+            requireAuth(); // Guard route
+            
+            const currentUser = JSON.parse(localStorage.getItem('sessionUser'));
+            
+            // Check KYC Status
+            if (!currentUser || !currentUser.kycVerified) {
+                alert("Please complete KYC verification before trading.");
+                window.location.href = 'kyc.html';
+                return;
+            }
+
+            let selectedCoin = JSON.parse(localStorage.getItem('selectedCoin'));
+            let allCoins = [];
+
+            // DOM Updates
+            document.getElementById('user-balance').innerText = `$${currentUser.portfolio.balance.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+            
+            const assetDropdown = document.getElementById('asset-dropdown');
+            const priceDisplay = document.getElementById('asset-price');
+            const submitBtn = document.getElementById('buyForm').querySelector('button');
+
+            // Fetch Market Data (Top 50)
+            try {
+                const response = await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=50&page=1&sparkline=false');
+                allCoins = await response.json();
+                
+                assetDropdown.innerHTML = '<option value="" disabled>Select an asset...</option>';
+                
+                allCoins.forEach(coin => {
+                    const option = document.createElement('option');
+                    option.value = coin.id;
+                    option.textContent = `${coin.name} (${coin.symbol.toUpperCase()}) - $${coin.current_price}`;
+                    assetDropdown.appendChild(option);
+                });
+
+                if (selectedCoin) {
+                    assetDropdown.value = selectedCoin.id;
+                    updateUIForSelectedCoin();
+                } else {
+                    submitBtn.disabled = true;
+                    submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                    assetDropdown.value = "";
+                }
+            } catch (error) {
+                console.error("Error fetching market data", error);
+                assetDropdown.innerHTML = '<option value="">Error loading market data</option>';
+            }
+
+            function updateUIForSelectedCoin() {
+                if(!selectedCoin) return;
+                priceDisplay.innerText = `$${selectedCoin.price.toLocaleString()}`;
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                calculateEstimate();
+            }
+
+            assetDropdown.addEventListener('change', (e) => {
+                const coinData = allCoins.find(c => c.id === e.target.value);
+                if (coinData) {
+                    selectedCoin = {
+                        id: coinData.id,
+                        name: coinData.name,
+                        symbol: coinData.symbol,
+                        price: coinData.current_price
+                    };
+                    localStorage.setItem('selectedCoin', JSON.stringify(selectedCoin));
+                    updateUIForSelectedCoin();
+                }
+            });
+
+            // Real-time calculation using Events (JS Events)
+            const amountInput = document.getElementById('amountUsd');
+            
+            function calculateEstimate() {
+                if(!selectedCoin) return;
+                
+                const amount = parseFloat(amountInput.value) || 0;
+                const price = parseFloat(selectedCoin.price);
+                const fee = amount * 0.01; // 1% fee
+                const total = amount + fee;
+                
+                const estimatedCrypto = amount / price;
+                
+                document.getElementById('estimated-crypto').innerText = estimatedCrypto.toFixed(6) + ' ' + selectedCoin.name.substring(0,3).toUpperCase();
+                document.getElementById('fee-amount').innerText = `$${fee.toFixed(2)}`;
+                document.getElementById('total-deduction').innerText = `$${total.toFixed(2)}`;
+            }
+
+            amountInput.addEventListener('input', calculateEstimate);
+
+            // Handle Submit (JS Forms, Validation)
+            document.getElementById('buyForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                if(!selectedCoin) {
+                    document.getElementById('trade-error').innerText = "Please select an asset.";
+                    return;
+                }
+
+                const amount = parseFloat(amountInput.value);
+                const fee = amount * 0.01;
+                const totalDeduction = amount + fee;
+                const errorBox = document.getElementById('trade-error');
+
+                if (totalDeduction > currentUser.portfolio.balance) {
+                    errorBox.innerText = "Insufficient balance!";
+                    return;
+                }
+
+                if (amount < 10) {
+                    errorBox.innerText = "Minimum purchase is $10.";
+                    return;
+                }
+
+                // Process transaction
+                currentUser.portfolio.balance -= totalDeduction;
+                
+                // Add to assets array
+                const cryptoAmount = amount / parseFloat(selectedCoin.price);
+                const existingAsset = currentUser.portfolio.assets.find(a => a.id === selectedCoin.id);
+                
+                if (existingAsset) {
+                    existingAsset.amount += cryptoAmount;
+                    existingAsset.invested += amount;
+                } else {
+                    currentUser.portfolio.assets.push({
+                        id: selectedCoin.id,
+                        name: selectedCoin.name,
+                        amount: cryptoAmount,
+                        invested: amount,
+                        buyPrice: selectedCoin.price
+                    });
+                }
+
+                // Sync data via JS JSON
+                syncUserData(currentUser);
+                
+                // Show modal (CSS3 styling used)
+                document.getElementById('successModal').classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

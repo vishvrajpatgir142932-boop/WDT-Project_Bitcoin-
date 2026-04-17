@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Wallet - Vishv Crypto</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col relative overflow-hidden">
+
+    <!-- Navbar -->
+    <nav class="bg-gray-800 p-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 flex items-center gap-2">
+                <svg class="w-8 h-8 text-blue-500" fill="currentColor" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.1 1.11-2 .9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                Vishv Crypto
+            </a>
+            <div id="nav-links" class="space-x-4 flex items-center">
+                <!-- Navigation will be injected here by auth.js -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Background Shapes -->
+    <div class="floating-shape shape-1 absolute bg-blue-500 rounded-full opacity-10 filter blur-3xl"></div>
+    <div class="floating-shape shape-2 absolute bg-purple-500 rounded-full opacity-10 filter blur-3xl"></div>
+
+    <div class="container mx-auto p-6 flex-grow z-10 animate-fade-in-up">
+        <h2 class="text-3xl font-bold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Crypto Wallet</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            
+            <!-- Receive Crypto Section -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700">
+                <h3 class="text-2xl font-semibold mb-4 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                    Receive Crypto
+                </h3>
+                <p class="text-gray-400 text-sm mb-4">Share this wallet address to receive crypto from other users on Vishv Crypto.</p>
+                
+                <div class="bg-gray-700 p-4 rounded-lg flex items-center justify-between">
+                    <div>
+                        <span class="block text-xs text-gray-400 mb-1">Your Wallet Address</span>
+                        <code id="wallet-address" class="text-lg font-mono text-blue-400 font-bold"></code>
+                    </div>
+                    <button onclick="copyAddress()" class="bg-gray-600 hover:bg-gray-500 p-2 rounded text-white transition" title="Copy Address">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    </button>
+                </div>
+                
+                <div class="mt-6 p-4 border border-dashed border-gray-600 rounded-lg flex items-center justify-center bg-gray-900">
+                    <!-- Placeholder for a QR code if needed later -->
+                    <div class="text-center">
+                        <div class="w-32 h-32 bg-white mx-auto flex items-center justify-center p-2 rounded">
+                            <svg class="w-full h-full text-black" fill="currentColor" viewBox="0 0 24 24"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm13 2h3v3h-3zM13 13h2v2h-2zm2 2h2v2h-2zm-2 2h2v2h-2zm4-2h2v2h-2zm-2-2h2v2h-2zm-2 4h2v2h-2zm2 2h2v2h-2z"/></svg>
+                        </div>
+                        <span class="block mt-2 text-xs text-gray-500">Scan to Receive</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Send Crypto Section -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg border border-gray-700">
+                <h3 class="text-2xl font-semibold mb-4 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                    Send Crypto
+                </h3>
+                
+                <form id="sendForm" class="space-y-4" onsubmit="handleSend(event)">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400">Select Asset to Send</label>
+                        <select id="asset-select" class="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:ring-blue-500 focus:border-blue-500 transition duration-150" required>
+                            <!-- Options populated via JS -->
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400">Recipient Address</label>
+                        <input type="text" id="recipient-address" class="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white font-mono focus:ring-blue-500 focus:border-blue-500 transition duration-150" placeholder="VSHV..." required>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400">Amount to Send</label>
+                        <div class="relative">
+                            <input type="number" id="send-amount" step="0.00000001" min="0.00000001" class="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:ring-blue-500 focus:border-blue-500 transition duration-150" placeholder="0.00" required>
+                            <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400" id="max-btn">
+                                <button type="button" onclick="setMaxAmount()" class="text-xs bg-gray-600 hover:bg-gray-500 px-2 py-1 rounded">MAX</button>
+                            </span>
+                        </div>
+                        <p id="balance-info" class="text-xs text-gray-400 mt-1">Available: 0</p>
+                    </div>
+
+                    <div id="send-error" class="text-red-400 text-sm font-semibold h-4"></div>
+
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold py-2 px-4 rounded-md shadow-lg transform hover:scale-105 transition duration-300">
+                        Send Now
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal fixed inset-0 flex items-center justify-center z-50 hidden">
+        <div class="modal-overlay absolute inset-0 bg-black opacity-50"></div>
+        <div class="modal-content bg-gray-800 p-6 rounded-lg shadow-xl z-10 text-center transform transition-transform duration-300">
+            <h3 class="text-2xl font-bold text-green-400 mb-2">Transaction Successful!</h3>
+            <p class="text-gray-300 mb-4">Your crypto has been sent successfully.</p>
+            <button onclick="window.location.reload()" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded transition">Close</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-center p-4 mt-auto">
+        <p class="text-gray-400 text-sm">&copy; 2025 Vishv Crypto Exchange. All rights reserved.</p>
+    </footer>
+
+    <!-- JS Logic -->
+    <script src="js/auth.js"></script>
+    <script>
+        requireAuth(); // Ensure user is logged in
+        
+        let currentUser;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            currentUser = JSON.parse(localStorage.getItem('sessionUser'));
+            
+            // Check KYC
+            if (!currentUser.kycVerified) {
+                alert("Please complete KYC verification before using the Wallet.");
+                window.location.href = 'kyc.html';
+                return;
+            }
+
+            // Make sure wallet address exists for older users
+            if (!currentUser.walletAddress) {
+                currentUser.walletAddress = 'VSHV' + Math.random().toString(36).substr(2, 9).toUpperCase();
+                syncUserData(currentUser);
+            }
+
+            document.getElementById('wallet-address').innerText = currentUser.walletAddress;
+
+            // Populate Assets
+            const selectEl = document.getElementById('asset-select');
+            if (currentUser.portfolio.assets.length === 0) {
+                selectEl.innerHTML = `<option value="">No assets available to send</option>`;
+                document.getElementById('send-amount').disabled = true;
+            } else {
+                selectEl.innerHTML = `<option value="" disabled selected>Select an asset...</option>`;
+                currentUser.portfolio.assets.forEach(asset => {
+                    selectEl.innerHTML += `<option value="${asset.id}">${asset.name} (${asset.symbol.toUpperCase()})</option>`;
+                });
+            }
+            
+            // Handle asset selection change
+            selectEl.addEventListener('change', updateAvailableBalance);
+        });
+
+        function copyAddress() {
+            navigator.clipboard.writeText(currentUser.walletAddress);
+            alert("Wallet Address copied to clipboard!");
+        }
+
+        function updateAvailableBalance() {
+            const assetId = document.getElementById('asset-select').value;
+            const asset = currentUser.portfolio.assets.find(a => a.id === assetId);
+            if (asset) {
+                document.getElementById('balance-info').innerText = `Available: ${asset.amount} ${asset.symbol.toUpperCase()}`;
+            }
+        }
+
+        function setMaxAmount() {
+            const assetId = document.getElementById('asset-select').value;
+            const asset = currentUser.portfolio.assets.find(a => a.id === assetId);
+            if (asset) {
+                document.getElementById('send-amount').value = asset.amount;
+            }
+        }
+
+        function handleSend(event) {
+            event.preventDefault();
+            const errorBox = document.getElementById('send-error');
+            errorBox.textContent = "";
+
+            const assetId = document.getElementById('asset-select').value;
+            const recipientAddr = document.getElementById('recipient-address').value.trim();
+            const amountStr = document.getElementById('send-amount').value;
+            const amount = parseFloat(amountStr);
+
+            if (!assetId) {
+                errorBox.textContent = "Please select an asset to send.";
+                return;
+            }
+            if (amount <= 0 || isNaN(amount)) {
+                errorBox.textContent = "Invalid amount.";
+                return;
+            }
+            if (recipientAddr === currentUser.walletAddress) {
+                errorBox.textContent = "Cannot send to your own address.";
+                return;
+            }
+
+            // Validate balance
+            const assetIndex = currentUser.portfolio.assets.findIndex(a => a.id === assetId);
+            if (assetIndex === -1 || currentUser.portfolio.assets[assetIndex].amount < amount) {
+                errorBox.textContent = "Insufficient balance.";
+                return;
+            }
+
+            // Find Recipient
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            const recipientIndex = users.findIndex(u => u.walletAddress === recipientAddr);
+            
+            if (recipientIndex === -1) {
+                errorBox.textContent = "Recipient address not found.";
+                return;
+            }
+
+            // Process Transaction
+            const recipient = users[recipientIndex];
+            const assetInfo = currentUser.portfolio.assets[assetIndex];
+
+            // Deduct from Sender
+            currentUser.portfolio.assets[assetIndex].amount -= amount;
+            if (currentUser.portfolio.assets[assetIndex].amount === 0) {
+                currentUser.portfolio.assets.splice(assetIndex, 1); // remove if empty
+            }
+
+            // Add to Recipient
+            const recAssetIndex = recipient.portfolio.assets.findIndex(a => a.id === assetId);
+            if (recAssetIndex !== -1) {
+                recipient.portfolio.assets[recAssetIndex].amount += amount;
+            } else {
+                // Add new asset type to recipient
+                recipient.portfolio.assets.push({
+                    id: assetInfo.id,
+                    name: assetInfo.name,
+                    symbol: assetInfo.symbol,
+                    amount: amount,
+                    buyPrice: assetInfo.buyPrice // Transferring average cost basis for simplicity
+                });
+            }
+
+            // Save both
+            users[recipientIndex] = recipient;
+            
+            // Save sender
+            const senderIndex = users.findIndex(u => u.email === currentUser.email);
+            if (senderIndex !== -1) {
+                users[senderIndex] = currentUser;
+            }
+            
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('sessionUser', JSON.stringify(currentUser));
+
+            // Show Success
+            const modal = document.getElementById('successModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('active'); // re-use active css
+        }
+    </script>
+</body>
+</html>

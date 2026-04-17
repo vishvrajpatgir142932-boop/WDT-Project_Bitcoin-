@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYC Verification - Vishv Crypto</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col relative overflow-hidden">
+
+    <!-- Navbar -->
+    <nav class="bg-gray-800 p-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 flex items-center gap-2">
+                <svg class="w-8 h-8 text-blue-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                Vishv Crypto
+            </a>
+            <div id="nav-links" class="space-x-4 flex items-center">
+                <!-- Navigation will be injected here by auth.js -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Background Shapes -->
+    <div class="floating-shape shape-1 absolute bg-blue-500 rounded-full opacity-10 filter blur-3xl"></div>
+    <div class="floating-shape shape-2 absolute bg-purple-500 rounded-full opacity-10 filter blur-3xl"></div>
+
+    <div class="flex-grow flex items-center justify-center p-4 z-10 animate-fade-in-up">
+        <div class="w-full max-w-lg bg-gray-800 p-8 rounded-xl shadow-2xl">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">KYC Verification</h2>
+                <p class="text-gray-400 mt-2">Complete your PAN and Aadhaar verification to start trading.</p>
+            </div>
+
+            <form id="kycForm" class="space-y-4" onsubmit="handleKYC(event)">
+                <div>
+                    <label for="panNumber" class="block text-sm font-medium text-gray-400">PAN Card Number</label>
+                    <input type="text" id="panNumber" class="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white uppercase focus:ring-blue-500 focus:border-blue-500 transition duration-150" placeholder="ABCDE1234F" required maxlength="10">
+                </div>
+
+                <div>
+                    <label for="aadhaarNumber" class="block text-sm font-medium text-gray-400">Aadhaar Card Number</label>
+                    <input type="text" id="aadhaarNumber" class="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:ring-blue-500 focus:border-blue-500 transition duration-150" placeholder="123456789012" required maxlength="12">
+                </div>
+
+                <div id="error-msg" class="text-red-400 text-sm font-semibold text-center h-4"></div>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold py-2 px-4 rounded-md shadow-lg transform hover:scale-105 transition duration-300">
+                    Submit Verification
+                </button>
+                
+                <button type="button" onclick="fillTestData()" class="w-full bg-gray-700 hover:bg-gray-600 text-gray-300 font-bold py-2 px-4 rounded-md transition duration-300 mt-2">
+                    Test KYC (Auto-Fill)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal fixed inset-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute inset-0 bg-black opacity-50"></div>
+        <div class="modal-content bg-gray-800 p-6 rounded-lg shadow-xl z-10 text-center transform scale-95 transition-transform duration-300">
+            <h3 class="text-2xl font-bold text-green-400 mb-2">KYC Verified!</h3>
+            <p class="text-gray-300 mb-4">You are now authorized to trade and send/receive crypto.</p>
+            <button onclick="window.location.href='buy.html'" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded transition">Start Trading</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-center p-4 mt-auto">
+        <p class="text-gray-400 text-sm">&copy; 2025 Vishv Crypto Exchange. All rights reserved.</p>
+    </footer>
+
+    <!-- JS Logic -->
+    <script src="js/auth.js"></script>
+    <script>
+        requireAuth(); // Ensure user is logged in
+        
+        function fillTestData() {
+            document.getElementById('panNumber').value = 'ABCDE1234F';
+            document.getElementById('aadhaarNumber').value = '123456789012';
+        }
+
+        function handleKYC(event) {
+            event.preventDefault();
+            
+            const pan = document.getElementById('panNumber').value.trim().toUpperCase();
+            const aadhaar = document.getElementById('aadhaarNumber').value.trim();
+            const errorBox = document.getElementById('error-msg');
+            
+            // Validate PAN format (5 letters, 4 numbers, 1 letter)
+            const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+            if (!panRegex.test(pan)) {
+                errorBox.textContent = "Invalid PAN format.";
+                return;
+            }
+            
+            // Validate Aadhaar format (12 digits)
+            const aadhaarRegex = /^\d{12}$/;
+            if (!aadhaarRegex.test(aadhaar)) {
+                errorBox.textContent = "Invalid Aadhaar format (must be 12 digits).";
+                return;
+            }
+            
+            // Success: Update User
+            const currentUser = JSON.parse(localStorage.getItem('sessionUser'));
+            currentUser.kycVerified = true;
+            syncUserData(currentUser);
+            
+            // Show Modal
+            document.getElementById('successModal').classList.add('active');
+            updateNavigation(); // update navbar badge
+        }
+    </script>
+</body>
+</html>

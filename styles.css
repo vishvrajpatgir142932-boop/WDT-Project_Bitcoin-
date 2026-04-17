@@ -1,0 +1,136 @@
+/* Custom CSS3 Styling */
+:root {
+  --primary-color: #3b82f6; /* Tailwind Blue 500 */
+  --secondary-color: #a855f7; /* Tailwind Purple 500 */
+}
+
+/* Base resets & fonts */
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+}
+
+/* Animations (CSS3) */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Floating Decorative Shapes (2D/3D Transforms, Absolute Positioning) */
+.floating-shape {
+    width: 300px;
+    height: 300px;
+    z-index: 0;
+    animation: float 8s infinite alternate ease-in-out;
+}
+
+.shape-1 {
+    top: -10%;
+    left: -10%;
+}
+
+.shape-2 {
+    bottom: -10%;
+    right: -10%;
+    animation-delay: 2s;
+}
+
+@keyframes float {
+    0% {
+        transform: translate(0, 0) scale(1) rotate(0deg);
+    }
+    100% {
+        transform: translate(30px, 40px) scale(1.1) rotate(15deg);
+    }
+}
+
+/* Box Model and Transitions */
+.feature-card {
+    /* Custom pseudo-element effect */
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    transition: 0.5s;
+}
+
+.feature-card:hover::before {
+    left: 100%;
+}
+
+/* Forms CSS3 pseudo-classes */
+input:focus, select:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5); /* Primary color shadow */
+}
+
+input:invalid:not(:placeholder-shown) {
+    border-color: #ef4444; /* Red 500 */
+}
+
+input:valid:not(:placeholder-shown) {
+    border-color: #10b981; /* Green 500 */
+}
+
+/* Modals (CSS Variables & Display properties) */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: #1f2937;
+    padding: 2rem;
+    border-radius: 1rem;
+    max-width: 500px;
+    width: 90%;
+    transform: scale(0.9);
+    opacity: 0;
+    transition: all 0.3s ease-in-out;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-overlay.active .modal-content {
+    transform: scale(1);
+    opacity: 1;
+}
+
+/* Loader */
+.loader {
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-left-color: var(--primary-color);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}

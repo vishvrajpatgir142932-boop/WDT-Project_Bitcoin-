@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Market - Vishv Crypto</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-gray-900 text-white flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-gray-800 p-4 shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="index.html" class="text-2xl font-bold text-blue-400 hover:text-blue-300 transition">VishvCrypto</a>
+            <div class="space-x-4 flex items-center" id="nav-links">
+                <!-- Dynamically populated by auth.js -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto py-12 px-4 flex-grow">
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 animate-fade-in-up">Live Market Prices</h1>
+            <p class="text-gray-400 hidden md:block" id="current-time"></p>
+        </div>
+
+        <!-- CSS Grid layout for stats -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-gray-800 p-6 rounded-xl shadow border border-gray-700 hover:border-blue-500 transition duration-300">
+                <h3 class="text-gray-400 text-sm uppercase tracking-wider mb-2">Market Cap</h3>
+                <p class="text-2xl font-bold text-white">$2.5T</p>
+            </div>
+            <div class="bg-gray-800 p-6 rounded-xl shadow border border-gray-700 hover:border-purple-500 transition duration-300">
+                <h3 class="text-gray-400 text-sm uppercase tracking-wider mb-2">24h Volume</h3>
+                <p class="text-2xl font-bold text-white">$120B</p>
+            </div>
+            <div class="bg-gray-800 p-6 rounded-xl shadow border border-gray-700 hover:border-green-500 transition duration-300">
+                <h3 class="text-gray-400 text-sm uppercase tracking-wider mb-2">BTC Dominance</h3>
+                <p class="text-2xl font-bold text-white">48.2%</p>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="bg-gray-800 rounded-xl shadow-xl overflow-x-auto relative min-h-[300px]">
+            <!-- CSS3 Loader -->
+            <div id="loader" class="loader absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" style="display: none;"></div>
+
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-700 text-gray-400 text-sm uppercase tracking-wider border-b border-gray-600">
+                        <th class="py-4 px-6 font-medium">Asset</th>
+                        <th class="py-4 px-6 font-medium">Price</th>
+                        <th class="py-4 px-6 font-medium">24h Change</th>
+                        <th class="py-4 px-6 font-medium hidden md:table-cell">Market Cap</th>
+                        <th class="py-4 px-6 font-medium text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="market-data" class="text-gray-300">
+                    <!-- Data populated by app.js via AJAX -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-center p-6 text-gray-400">
+        <p>&copy; 2026 VishvCrypto. Built with HTML5, Tailwind, CSS3, and JavaScript.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // JS Date object usage
+        setInterval(() => {
+            document.getElementById('current-time').innerText = new Date().toLocaleString();
+        }, 1000);
+    </script>
+</body>
+</html>
